@@ -1,0 +1,48 @@
+# Contract: order-service asks menu-service to confirm a basket in which every dish is available.
+# order-service depends on name, price and prepTime (prices are never taken from the client; prepTime drives the
+# kitchen ETA). menu-service's generated tests check it still answers like this; order-service's tests call a
+# stub built from this same file.
+name: validate_items_all_available
+description: All requested dishes are available; their name, price and prep time are returned
+request:
+  method: POST
+  url: /api/menu/validate-items
+  headers:
+    Content-Type: application/json
+  body:
+    itemIdentifiers:
+      - m5
+      - m11
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: "application/json.*"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    allAvailable: true
+    soldOutItems: []
+    notFoundItems: []
+    validatedItems:
+      m5:
+        itemId: 5
+        itemCode: m5
+        name: Murgh Makhani (Butter Chicken)
+        price: 425.0
+        category: MAINS
+        prepTime: 20
+        availabilityStatus: true
+      m11:
+        itemId: 11
+        itemCode: m11
+        name: Garlic Butter Naan
+        price: 85.0
+        category: MAINS
+        prepTime: 6
+        availabilityStatus: true
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: "application/json.*"

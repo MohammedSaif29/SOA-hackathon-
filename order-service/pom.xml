@@ -99,9 +99,26 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- Contract testing (consumer side): menu-service stubs generated from the shared contracts in ../contracts -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-stub-runner</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <!-- The same contract files menu-service is verified against, where Stub Runner looks for them -->
+            <testResource>
+                <directory>${project.basedir}/../contracts/menu-service</directory>
+                <targetPath>contracts/com.bistrobyte/menu-service</targetPath>
+            </testResource>
+        </testResources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

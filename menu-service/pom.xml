@@ -87,6 +87,13 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- Contract testing (producer side): tests generated from the shared contracts in ../contracts -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-verifier</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -94,6 +101,20 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- Generates JUnit 5 tests from ../contracts/menu-service: menu-service must keep answering
+                 order-service exactly as the contracts say (consumer-driven contract testing). -->
+            <plugin>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                <version>4.1.4</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <testFramework>JUNIT5</testFramework>
+                    <testMode>MOCKMVC</testMode>
+                    <contractsDirectory>${project.basedir}/../contracts/menu-service</contractsDirectory>
+                    <baseClassForTests>com.bistrobyte.menu.contract.ContractVerifierBase</baseClassForTests>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -1,0 +1,28 @@
+# Contract: a basket containing a sold-out dish. order-service must reject the order and show the dish name.
+name: validate_items_sold_out
+description: A requested dish is sold out, so the basket is not available
+request:
+  method: POST
+  url: /api/menu/validate-items
+  headers:
+    Content-Type: application/json
+  body:
+    itemIdentifiers:
+      - m3
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: "application/json.*"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    allAvailable: false
+    soldOutItems:
+      - Punjabi Samosa Chaat (m3)
+    notFoundItems: []
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: "application/json.*"

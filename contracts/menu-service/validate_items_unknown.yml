@@ -1,0 +1,28 @@
+# Contract: a basket with a dish code that is not on the menu.
+name: validate_items_unknown
+description: An unknown dish code is reported in notFoundItems
+request:
+  method: POST
+  url: /api/menu/validate-items
+  headers:
+    Content-Type: application/json
+  body:
+    itemIdentifiers:
+      - x99
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: "application/json.*"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    allAvailable: false
+    soldOutItems: []
+    notFoundItems:
+      - x99
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: "application/json.*"
