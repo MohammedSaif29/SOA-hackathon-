@@ -1,0 +1,13 @@
+# Build output
+target/
+*.log
+
+# IDE files (STS/Eclipse recreate these on "Import > Existing Maven Projects")
+.classpath
+.project
+.settings/
+.factorypath
+.idea/
+*.iml
+.vscode/
+.DS_Store

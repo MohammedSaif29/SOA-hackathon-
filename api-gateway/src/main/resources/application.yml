@@ -1,0 +1,97 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    # ── Client-side load balancing ──────────────────────────────────────────────
+    # "lb://menu-service" below means: ask Eureka for every running copy of menu-service and pick one per
+    # request with Spring Cloud LoadBalancer (round-robin by default). Start a second copy on another port
+    # and requests alternate between them automatically; no routing changes needed.
+    loadbalancer:
+      cache:
+        ttl: 5s   # re-read the instance list every 5 s (default 35 s) so new/stopped copies are noticed quickly
+    gateway:
+      discovery:
+        locator:
+          # SECURITY: the automatic /menu-service/** style routes are switched off; only the /api routes below
+          # exist, so every request goes through the JWT checks in JwtAuthenticationFilter.
+          enabled: false
+      routes:
+        # Route to User Service (Authentication & User Management)
+        - id: user-service-auth
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**
+        - id: user-service-users
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+
+        # Route to Menu Service (Menu Items & Availability)
+        - id: menu-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/api/menu/**
+
+        # Route to Order Service (Multi-Channel Orders & Kitchen Execution)
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+
+      default-filters:
+        # Prevent duplicate Access-Control-Allow-* headers if a downstream service also adds CORS headers
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+        # Fault tolerance: if the chosen instance is down (connection refused) or answers with a 5xx error, a GET
+        # is retried up to 2 times and the load balancer picks the next instance. Stop one menu-service copy
+        # mid-demo and the website keeps working. Only GET is retried because it is safe to repeat.
+        - name: Retry
+          args:
+            retries: 2
+            methods: GET
+            series: SERVER_ERROR
+            exceptions: java.io.IOException, java.util.concurrent.TimeoutException
+            backoff:
+              firstBackoff: 50ms
+              maxBackoff: 500ms
+              factor: 2
+              basedOnPreviousValue: false
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders: "*"
+            exposedHeaders:
+              - X-Served-By   # lets a browser on another origin read which instance answered
+            allowCredentials: true
+            maxAge: 3600
+
+# Same shared secret as user-service: the gateway VERIFIES tokens (it never issues them).
+# Development default only: set JWT_SECRET in any real deployment.
+jwt:
+  secret: ${JWT_SECRET:BistroByteSuperSecretJwtKeyForRestaurantManagementSystem2026Secure256Bit}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5   # default 30 s
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

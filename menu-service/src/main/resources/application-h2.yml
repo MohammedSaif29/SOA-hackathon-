@@ -1,0 +1,19 @@
+# Optional profile: run without PostgreSQL using an embedded H2 database.
+# Usage: --spring.profiles.active=h2
+#
+# Unlike the user and order services (in-memory), the menu is stored in a small H2 *file* opened in
+# AUTO_SERVER mode. That lets two or more menu-service instances share one database, which the
+# load-balancing demo needs: whichever instance handles a request, everyone sees the same menu.
+# To reset the menu, stop menu-service and delete the "bistrobyte" folder inside the system temp directory.
+spring:
+  datasource:
+    url: jdbc:h2:file:${java.io.tmpdir}/bistrobyte/menu-db;AUTO_SERVER=TRUE;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect

@@ -1,0 +1,58 @@
+server:
+  port: 8081
+
+spring:
+  profiles:
+    # STS demo copy: use the built-in H2 database unless another profile is chosen.
+    # To use PostgreSQL instead, set the run configuration's Profile to: postgres
+    default: h2
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bistrobyte_user_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+jwt:
+  # Secret key (Base64 or 256+ bit string for HMAC-SHA256). Development default only:
+  # set JWT_SECRET in any real deployment. Every service must use the same value.
+  secret: ${JWT_SECRET:BistroByteSuperSecretJwtKeyForRestaurantManagementSystem2026Secure256Bit}
+  expiration-ms: 86400000 # 24 hours
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    # One entry per running copy, e.g. menu-service:8082 and menu-service:8092 (shown on the Eureka dashboard)
+    instance-id: ${spring.application.name}:${server.port}
+    # Heartbeat every 5 s; dropped from the registry 15 s after the last one (defaults: 30 s / 90 s)
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+info:
+  app:
+    name: BistroByte User Service
+    description: Identity, Role-Based JWT Security and User Management
+    version: 1.0.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+      enabled: true

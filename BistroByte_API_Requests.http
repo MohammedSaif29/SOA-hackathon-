@@ -1,0 +1,214 @@
+### ⚠️ OUTDATED since the JWT update: menu/order write requests now need "Authorization: Bearer <token>"
+### and guest orders are no longer allowed. Use BistroByte_Review2.postman_collection.json instead.
+
+### ==============================================================================
+### BISTROBYTE HOSPITALITY - API TEST COLLECTION
+### All requests routed through Spring Cloud API Gateway: http://localhost:8080
+### ==============================================================================
+
+@GATEWAY = http://localhost:8080
+@EUREKA = http://localhost:8761
+
+### ------------------------------------------------------------------------------
+### 1. USER & AUTHENTICATION SERVICE (Port 8081 via Gateway)
+### ------------------------------------------------------------------------------
+
+### 1.1 Customer Login (Generates JWT Token)
+# @name customerLogin
+POST {{GATEWAY}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "customer",
+  "password": "customer123"
+}
+
+### Store token from login response
+@customerToken = {{customerLogin.response.body.token}}
+
+### 1.2 Admin Login
+# @name adminLogin
+POST {{GATEWAY}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### 1.3 Kitchen Staff Login
+# @name kitchenLogin
+POST {{GATEWAY}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "kitchen",
+  "password": "kitchen123"
+}
+
+### 1.4 Register New Customer
+POST {{GATEWAY}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "email": "john.doe@example.com",
+  "password": "password123",
+  "fullName": "John Doe",
+  "phoneNumber": "+1-555-0199",
+  "role": "ROLE_CUSTOMER"
+}
+
+### 1.5 Validate JWT Token
+GET {{GATEWAY}}/api/auth/validate
+Authorization: Bearer {{customerToken}}
+
+### 1.6 Get Current User Profile
+GET {{GATEWAY}}/api/users/me
+Authorization: Bearer {{customerToken}}
+
+### ------------------------------------------------------------------------------
+### 2. MENU SERVICE (Port 8082 via Gateway)
+### ------------------------------------------------------------------------------
+
+### 2.1 Get Active / Available Menu Items (Public / Customer)
+GET {{GATEWAY}}/api/menu
+
+### 2.2 Get All Menu Items (Including Sold Out - Management View)
+GET {{GATEWAY}}/api/menu/all
+
+### 2.3 Get Menu Item by ID or Item Code
+GET {{GATEWAY}}/api/menu/m4
+
+### 2.4 Filter Menu Items by Category (STARTERS, MAINS, DESSERTS, BEVERAGES)
+GET {{GATEWAY}}/api/menu/category/MAINS
+
+### 2.5 Create New Menu Item
+POST {{GATEWAY}}/api/menu
+Content-Type: application/json
+
+{
+  "itemCode": "m99",
+  "name": "Hara Bhara Kebab",
+  "description": "Spinach, green pea and potato patties with mint chutney",
+  "price": 275.0,
+  "category": "STARTERS",
+  "prepTime": 10,
+  "availabilityStatus": true
+}
+
+### 2.6 Toggle Item Availability to SOLD OUT (Eliminate Kitchen Bottlenecks)
+PATCH {{GATEWAY}}/api/menu/1/availability
+Content-Type: application/json
+
+{
+  "availabilityStatus": false
+}
+
+### 2.7 Toggle Item Availability back to AVAILABLE
+PATCH {{GATEWAY}}/api/menu/1/availability
+Content-Type: application/json
+
+{
+  "availabilityStatus": true
+}
+
+### ------------------------------------------------------------------------------
+### 3. ORDER SERVICE (Port 8083 via Gateway)
+### ------------------------------------------------------------------------------
+
+### 3.1 Place a Successful Dine-In Order (Items are Available)
+POST {{GATEWAY}}/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "customerName": "Kabir Malhotra",
+  "channel": "DINE_IN",
+  "tableNumber": "T-05",
+  "items": [
+    {
+      "itemId": "m4",
+      "quantity": 1
+    },
+    {
+      "itemId": "m10",
+      "quantity": 2
+    }
+  ]
+}
+
+### 3.2 Attempt to Order a SOLD-OUT Item (Expect HTTP 400 Bad Request)
+# Note: 'm3' (Punjabi Samosa Chaat) is pre-seeded as SOLD OUT.
+POST {{GATEWAY}}/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "customerName": "Sneha Kulkarni",
+  "channel": "TAKEAWAY",
+  "items": [
+    {
+      "itemId": "m3",
+      "quantity": 1
+    }
+  ]
+}
+
+### 3.3 Place a Delivery Order
+POST {{GATEWAY}}/api/orders
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "customerName": "Aditya Verma",
+  "channel": "DELIVERY",
+  "items": [
+    {
+      "itemId": "m6",
+      "quantity": 1
+    },
+    {
+      "itemId": "m8",
+      "quantity": 2
+    }
+  ]
+}
+
+### 3.4 Get All Active Kitchen Orders (PENDING & PREPARING queues)
+GET {{GATEWAY}}/api/orders/kitchen
+
+### 3.5 Get Order Tracking Details by ID
+GET {{GATEWAY}}/api/orders/ORD-8841
+
+### 3.6 Update Order Status (Kitchen Cook starts preparing)
+PATCH {{GATEWAY}}/api/orders/ORD-8843/status
+Content-Type: application/json
+
+{
+  "status": "PREPARING"
+}
+
+### 3.7 Update Order Status (Food Ready for Waiter/Driver)
+PATCH {{GATEWAY}}/api/orders/ORD-8843/status
+Content-Type: application/json
+
+{
+  "status": "READY"
+}
+
+### 3.8 Update Order Status (Delivered / Completed)
+PATCH {{GATEWAY}}/api/orders/ORD-8843/status
+Content-Type: application/json
+
+{
+  "status": "COMPLETED"
+}
+
+### ------------------------------------------------------------------------------
+### 4. SERVICE DISCOVERY (Eureka Server - Port 8761)
+### ------------------------------------------------------------------------------
+
+### 4.1 Check Registered Instances with Eureka
+GET {{EUREKA}}/eureka/apps
+Accept: application/json

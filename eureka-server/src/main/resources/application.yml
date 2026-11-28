@@ -1,0 +1,25 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: eureka-server
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  server:
+    # Development settings so the load-balancing demo reacts within seconds:
+    enable-self-preservation: false      # remove stopped instances instead of keeping them "just in case"
+    eviction-interval-timer-in-ms: 5000  # check for expired instances every 5 s
+    use-read-only-response-cache: false  # clients see newly registered instances immediately (default cache 30 s)
+
+logging:
+  level:
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO

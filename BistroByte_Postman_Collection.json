@@ -1,0 +1,371 @@
+{
+  "info": {
+    "name": "BistroByte Hospitality - Microservices (Via API Gateway) (outdated, see Review 2 collection)",
+    "description": "⚠️ OUTDATED since the JWT update: menu and order write requests now need a token, and guest orders are no longer allowed, so several requests here return 401/403. Use BistroByte_Review2.postman_collection.json instead (logins save tokens automatically).\n\nComplete presentation collection routed through API Gateway (http://localhost:8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & JWT (User Service)",
+      "item": [
+        {
+          "name": "1.1 Login as Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"customer\",\n  \"password\": \"customer123\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.2 Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.3 Register New Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"elena_chef\",\n  \"email\": \"elena@bistrobyte.com\",\n  \"password\": \"secret123\",\n  \"fullName\": \"Elena Rostova\",\n  \"phoneNumber\": \"+1-555-4321\",\n  \"role\": \"ROLE_CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/register",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Digital Menu (Menu Service)",
+      "item": [
+        {
+          "name": "2.1 Get Available Menu (Customer View)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/menu",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "menu"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.2 Get Full Menu (Management View - Includes Sold Out)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/menu/all",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "menu",
+                "all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.3 Filter by Category (MAINS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/menu/category/MAINS",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "menu",
+                "category",
+                "MAINS"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.4 Toggle Dish to Sold Out (Kitchen Bottleneck Guard)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": false\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/menu/1/availability",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "menu",
+                "1",
+                "availability"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.5 Toggle Dish back to Available",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityStatus\": true\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/menu/1/availability",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "menu",
+                "1",
+                "availability"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Multi-Channel Orders & Kitchen Execution (Order Service)",
+      "item": [
+        {
+          "name": "3.1 Place Dine-In Order (Available Items)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Kabir Malhotra\",\n  \"channel\": \"DINE_IN\",\n  \"tableNumber\": \"T-08\",\n  \"items\": [\n    {\n      \"itemId\": \"m4\",\n      \"quantity\": 1\n    },\n    {\n      \"itemId\": \"m10\",\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.2 ATTEMPT ORDER OF SOLD-OUT DISH (Expect 400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Sneha Kulkarni\",\n  \"channel\": \"TAKEAWAY\",\n  \"items\": [\n    {\n      \"itemId\": \"m3\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.3 Get Kitchen Execution Queue (KDS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders/kitchen",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "kitchen"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.4 Update Order Status (Chef Starts Preparing)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders/ORD-8843/status",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "ORD-8843",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.5 Update Order Status (Food Ready)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"READY\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders/ORD-8843/status",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "ORD-8843",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.6 Track Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders/ORD-8841",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "ORD-8841"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
